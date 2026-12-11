@@ -11,11 +11,13 @@ export interface BankLesson {
   questions: (ParsedQuestion & { correctIndex: number })[];
 }
 
-export const BANK_FILE = path.join(process.cwd(), "data", "bank", "semester1.txt");
+// البنك بيُقرأ بس وقت تعبئة البيانات التجريبية أو سكربت الاستيراد، مش بالموقع الحقيقي (Supabase)،
+// فبنحكي لـ Turbopack ما يتتبّع المسار، وإلا بيضمّ المشروع كله لملفات السيرفر.
+export const BANK_FILE = path.join(/* turbopackIgnore: true */ process.cwd(), "data", "bank", "semester1.txt");
 
 /** يقرأ البنك ويتأكد إن كل سؤال فيه 4 خيارات وإجابة صحيحة وحدة. يرمي خطأ مفصّل إذا في مشكلة. */
 export function loadBank(file = BANK_FILE): BankLesson[] {
-  const raw = readFileSync(file, "utf8").replace(/\r/g, "");
+  const raw = readFileSync(/* turbopackIgnore: true */ file, "utf8").replace(/\r/g, "");
   const sections = raw.split(/^## /m).slice(1);
   const problems: string[] = [];
 

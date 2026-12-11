@@ -21,7 +21,7 @@ export interface MockDb {
   retakes: Retake[];
 }
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+const DATA_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), ".data");
 const DATA_FILE = path.join(DATA_DIR, "db.json");
 
 // نحتفظ بنسخة بالذاكرة على مستوى العملية
