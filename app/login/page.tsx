@@ -18,7 +18,7 @@ export default async function LoginPage() {
       sub="تربية إسلامية، توجيهي"
       footer={
         <>
-          الرابط بيوصلك من المعلم، والطلاب إلهم رابط والطالبات إلهم رابط.
+          يرسل المعلم رابط الدخول، وللطلاب رابط وللطالبات رابط آخر.
           <br />
           <Link href="/teacher/login" className="mt-3 inline-block font-medium text-ink underline underline-offset-4">
             دخول المعلم
@@ -26,9 +26,9 @@ export default async function LoginPage() {
         </>
       }
     >
-      <h2 className="text-base font-semibold text-ink">أهلاً فيك</h2>
+      <h2 className="text-base font-semibold text-ink">أهلاً بك</h2>
       <p className="mb-5 mt-1 text-sm leading-6 text-muted">
-        افتح رابط الدخول اللي أرسله المعلم، أو الصقه هون.
+        افتح رابط الدخول الذي أرسله المعلم، أو الصقه هنا.
       </p>
       <LoginCodeForm />
     </AuthShell>

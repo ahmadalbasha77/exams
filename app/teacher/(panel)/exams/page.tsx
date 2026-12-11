@@ -32,7 +32,7 @@ export default async function ExamsPage() {
         }
       />
       {exams.length === 0 ? (
-        <Empty>ما في اختبارات بعد. ابدأ بإضافة الدروس والأسئلة، بعدين أنشئ أول اختبار.</Empty>
+        <Empty>لا توجد اختبارات بعد. ابدأ بإضافة الدروس والأسئلة، ثم أنشئ أول اختبار.</Empty>
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
           {exams.map((e) => {

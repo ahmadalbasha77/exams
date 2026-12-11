@@ -46,7 +46,7 @@ export function ExamForm({
 
       <section className="space-y-4 rounded-xl border border-line bg-white p-5">
         <h2 className="font-semibold">المعلومات والموعد</h2>
-        <Field label="اسم الاختبار" hint="هذا الاسم اللي بيشوفه الطالب. أسماء الدروس ما بتظهر له.">
+        <Field label="اسم الاختبار" hint="هذا الاسم الذي يراه الطالب، ولا تظهر له أسماء الدروس.">
           <Input name="title" defaultValue={values.title} required placeholder="مثال: اختبار 1" />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -64,7 +64,7 @@ export function ExamForm({
           </Field>
         </div>
         <p className="text-xs text-muted">
-          الطالب بيقدر يبدأ أي وقت بين الفتح والإغلاق. إذا بدأ متأخراً، وقته بينتهي مع وقت الإغلاق.
+          يستطيع الطالب البدء في أي وقت بين الفتح والإغلاق، وإذا بدأ متأخراً ينتهي وقته عند الإغلاق.
         </p>
       </section>
 
@@ -77,7 +77,7 @@ export function ExamForm({
         </div>
         {locked && (
           <Notice tone="gilt">
-            في طلاب قدّموا هذا الاختبار، لذلك الأسئلة مقفلة. بتقدر تعدّل الموعد والمدة والإعدادات.
+            قدّم بعض الطلاب هذا الاختبار، لذلك الأسئلة مقفلة. يمكنك تعديل الموعد والمدة والإعدادات.
           </Notice>
         )}
         <fieldset disabled={locked} className="space-y-4">
@@ -114,7 +114,7 @@ export function ExamForm({
                           </span>
                           {l.examCount > 0 && (
                             <span className="block text-xs text-muted">
-                              {l.examCount === 1 ? "دخل باختبار سابق" : `دخل في ${l.examCount} اختبارات`}
+                              {l.examCount === 1 ? "استُخدم في اختبار سابق" : `استُخدم في ${l.examCount} اختبارات`}
                             </span>
                           )}
                         </span>
@@ -151,7 +151,7 @@ export function ExamForm({
           </div>
           {short.length > 0 && (
             <p className="text-xs text-gilt">
-              {short.map((l) => l.title).join("، ")}: عدد الأسئلة المتوفرة أقل من المطلوب، فبنستخدم الموجود.
+              {short.map((l) => l.title).join("، ")}: عدد الأسئلة المتوفرة أقل من المطلوب، لذا سيُستخدم المتوفر.
             </p>
           )}
         </fieldset>
@@ -161,8 +161,8 @@ export function ExamForm({
       <section className="space-y-3 rounded-xl border border-line bg-white p-5">
         <h2 className="font-semibold">الإعدادات</h2>
         <Toggle name="shuffleOptions" defaultChecked={values.shuffleOptions} label="خلط ترتيب الخيارات" hint="ترتيب الأسئلة دائماً مختلف لكل طالب" />
-        <Toggle name="showReview" defaultChecked={values.showReview} label="الطالب يراجع إجاباته فور التسليم" hint="بعد ما يسلّم بيشوف علامته، وكل سؤال: جوابه، والجواب الصحيح، والتوضيح إن وجد" />
-        <Toggle name="published" defaultChecked={values.published} label="منشور" hint="الاختبار غير المنشور ما بيظهر للطلاب" />
+        <Toggle name="showReview" defaultChecked={values.showReview} label="الطالب يراجع إجاباته فور التسليم" hint="بعد التسليم يرى علامته وكل سؤال: إجابته، والإجابة الصحيحة، والشرح إن وُجد" />
+        <Toggle name="published" defaultChecked={values.published} label="منشور" hint="لا يظهر الاختبار غير المنشور للطلاب" />
       </section>
 
       <div className="flex justify-end">

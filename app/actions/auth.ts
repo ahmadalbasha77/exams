@@ -21,7 +21,7 @@ export async function studentLoginAction(_: FormState, form: FormData): Promise<
 export async function teacherLoginAction(_: FormState, form: FormData): Promise<FormState> {
   const email = String(form.get("email") ?? "");
   const password = String(form.get("password") ?? "");
-  if (!email || !password) return { error: "اكتب الإيميل وكلمة السر" };
+  if (!email || !password) return { error: "اكتب البريد الإلكتروني وكلمة السر" };
   const res = await loginTeacher(email, password);
   if (!res.ok) return { error: res.error };
   redirect("/teacher");

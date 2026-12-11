@@ -184,7 +184,7 @@ export function ExamRunner({
                   saveState === "error" ? "bg-[#f19a92]" : saveState === "saving" ? "bg-gilt-soft" : "bg-[#7fd3a4]",
                 )}
               />
-              {saveState === "saving" ? "جارِ الحفظ..." : saveState === "error" ? "ما انحفظ، تأكد من الإنترنت" : "إجاباتك محفوظة"}
+              {saveState === "saving" ? "جارِ الحفظ..." : saveState === "error" ? "لم تُحفظ، تأكد من الاتصال بالإنترنت" : "إجاباتك محفوظة"}
             </div>
           </div>
           <div
@@ -219,7 +219,7 @@ export function ExamRunner({
                 السؤال <span className="tabular">{current + 1}</span>
               </div>
               <div className="text-muted">
-                من <span className="tabular">{questions.length}</span>، أجبت على{" "}
+                من <span className="tabular">{questions.length}</span>، أجبت عن{" "}
                 <span className="tabular">{answeredCount}</span>
               </div>
             </div>
@@ -324,7 +324,7 @@ export function ExamRunner({
               <div>
                 <h3 className="font-semibold">كل الأسئلة</h3>
                 <p className="mt-0.5 text-xs text-muted">
-                  أجبت على <span className="tabular">{answeredCount}</span> من <span className="tabular">{questions.length}</span>
+                  أجبت عن <span className="tabular">{answeredCount}</span> من <span className="tabular">{questions.length}</span>
                   {flaggedCount > 0 && (
                     <>
                       ، و<span className="tabular">{flaggedCount}</span> معلَّم للمراجعة
@@ -395,12 +395,12 @@ export function ExamRunner({
             <p className="mt-2 text-sm leading-6 text-muted">
               {unanswered > 0 ? (
                 <>
-                  باقي <span className="tabular font-semibold text-wrong">{unanswered}</span> سؤال بدون إجابة.
+                  بقي <span className="tabular font-semibold text-wrong">{unanswered}</span> سؤال بدون إجابة.
                 </>
               ) : (
-                "جاوبت على كل الأسئلة."
+                "أجبت عن جميع الأسئلة."
               )}{" "}
-              بعد التسليم ما بتقدر تغيّر إجاباتك.
+              لا يمكنك تغيير إجاباتك بعد التسليم.
             </p>
             <div className="mt-6 grid grid-cols-2 gap-2 pb-6">
               <Button variant="secondary" size="lg" onClick={() => setConfirming(false)} disabled={submitting}>

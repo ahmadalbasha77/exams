@@ -16,7 +16,7 @@ export default async function LessonsPage() {
       <PageHeader title="الدروس والأسئلة" sub={`${lessons.length} درس، ${total} سؤال في البنك`} />
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
-          {lessons.length === 0 && <Empty>ابدأ بإضافة أول درس، بعدين أضف أسئلته.</Empty>}
+          {lessons.length === 0 && <Empty>ابدأ بإضافة أول درس، ثم أضف أسئلته.</Empty>}
           {groups.map(({ unit, items }) => (
             <section key={unit}>
               <h2 className="mb-2 text-sm font-semibold text-muted">

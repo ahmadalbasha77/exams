@@ -14,7 +14,7 @@ export default async function NewExamPage() {
         title="اختبار جديد"
         sub={
           next.length
-            ? `اخترنا الدرسين الجايين بالترتيب: ${next.map((l) => `${l.no}. ${l.title}`).join("، ")}. بتقدر تغيّرهم.`
+            ? `اختير الدرسان التاليان بالترتيب: ${next.map((l) => `${l.no}. ${l.title}`).join("، ")}. يمكنك تغييرهما.`
             : undefined
         }
       />

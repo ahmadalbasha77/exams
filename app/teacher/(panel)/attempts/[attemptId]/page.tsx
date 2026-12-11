@@ -9,9 +9,9 @@ import { CheckIcon, XIcon } from "@/components/icons";
 const LETTERS = ["أ", "ب", "ج", "د"];
 const FILTERS = [
   ["all", "الكل"],
-  ["right", "صح"],
-  ["wrong", "غلط"],
-  ["blank", "ما جاوب"],
+  ["right", "صحيحة"],
+  ["wrong", "خاطئة"],
+  ["blank", "لم يُجب"],
 ] as const;
 type Filter = (typeof FILTERS)[number][0];
 
@@ -98,7 +98,7 @@ export default async function TeacherAttemptPage({ params, searchParams }: PageP
 
       {!done && (
         <div className="mb-5">
-          <Notice tone="gilt">الطالب لسا بيقدّم هالمحاولة. الإجابات اللي هون هي اللي انحفظت لحد الآن.</Notice>
+          <Notice tone="gilt">لا يزال الطالب يقدّم هذه المحاولة، والإجابات المعروضة هي ما حُفظ حتى الآن.</Notice>
         </div>
       )}
 
@@ -111,13 +111,13 @@ export default async function TeacherAttemptPage({ params, searchParams }: PageP
                 {done ? attempt.score : "—"}
                 <span className="text-lg font-normal text-muted">/{attempt.total}</span>
               </div>
-              <div className="mt-2">{pct !== null ? <Pct value={pct} /> : <Badge tone="gilt">بيقدّم الآن</Badge>}</div>
+              <div className="mt-2">{pct !== null ? <Pct value={pct} /> : <Badge tone="gilt">يقدّم الآن</Badge>}</div>
             </div>
           </div>
           <dl className="grid grid-cols-3">
-            <Count label="صح" value={counts.right} tone="good" />
-            <Count label="غلط" value={counts.wrong} tone="wrong" className="border-x border-line" />
-            <Count label="ما جاوب" value={counts.blank} />
+            <Count label="صحيحة" value={counts.right} tone="good" />
+            <Count label="خاطئة" value={counts.wrong} tone="wrong" className="border-x border-line" />
+            <Count label="لم يُجب" value={counts.blank} />
           </dl>
         </div>
         <dl className="grid grid-cols-2 gap-y-4 border-t border-line px-5 py-4 text-sm sm:grid-cols-4">
@@ -128,14 +128,14 @@ export default async function TeacherAttemptPage({ params, searchParams }: PageP
               attempt.submittedAt ? (
                 <>
                   {formatTime(attempt.submittedAt)}
-                  {timedOut && <span className="block text-xs font-normal text-gilt">تلقائي، خلص الوقت</span>}
+                  {timedOut && <span className="block text-xs font-normal text-gilt">تلقائياً، انتهى الوقت</span>}
                 </>
               ) : (
-                "لسا"
+                "لم يسلّم بعد"
               )
             }
           />
-          <Info label="المدة اللي أخذها" value={took !== null ? <span dir="ltr">{formatDuration(took)}</span> : "—"} />
+          <Info label="المدة المستغرقة" value={took !== null ? <span dir="ltr">{formatDuration(took)}</span> : "—"} />
           <Info label="الوقت المسموح" value={`${exam.durationMinutes} دقيقة`} />
         </dl>
       </section>
@@ -170,7 +170,7 @@ export default async function TeacherAttemptPage({ params, searchParams }: PageP
       {/* الأسئلة */}
       <section className="mt-8">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[0.95rem] font-semibold">الأسئلة بالترتيب اللي ظهرت فيه للطالب</h2>
+          <h2 className="text-[0.95rem] font-semibold">الأسئلة بالترتيب الذي ظهرت به للطالب</h2>
           <div className="grid w-full grid-cols-4 rounded-lg border border-line bg-white p-0.5 text-sm sm:flex sm:w-auto">
             {FILTERS.map(([k, label]) => (
               <Link
@@ -192,7 +192,7 @@ export default async function TeacherAttemptPage({ params, searchParams }: PageP
 
         {visible.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line px-6 py-10 text-center text-sm text-muted">
-            ما في أسئلة بهالتصنيف.
+            لا توجد أسئلة في هذا التصنيف.
           </p>
         ) : (
           <ol className="space-y-3">
@@ -207,7 +207,7 @@ export default async function TeacherAttemptPage({ params, searchParams }: PageP
                         "mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-md",
                         state === "right" ? "bg-good-50 text-good" : state === "wrong" ? "bg-wrong-50 text-wrong" : "bg-paper text-muted",
                       )}
-                      aria-label={state === "right" ? "صح" : state === "wrong" ? "غلط" : "ما جاوب"}
+                      aria-label={state === "right" ? "صحيحة" : state === "wrong" ? "خاطئة" : "لم يُجب"}
                     >
                       {state === "right" ? (
                         <CheckIcon size={16} strokeWidth={2.2} />
@@ -239,9 +239,9 @@ export default async function TeacherAttemptPage({ params, searchParams }: PageP
                         >
                           <span className="w-4 shrink-0 text-sm font-semibold">{LETTERS[pos]}</span>
                           <span className="min-w-0 flex-1 font-naskh text-[1.05rem] leading-relaxed">{q.options[oi]}</span>
-                          {correct && mine && <span className="shrink-0 text-xs font-medium">جوابه، صح</span>}
+                          {correct && mine && <span className="shrink-0 text-xs font-medium">إجابته، صحيحة</span>}
                           {correct && !mine && <span className="shrink-0 text-xs font-medium">الصحيحة</span>}
-                          {mine && !correct && <span className="shrink-0 text-xs font-medium">جوابه</span>}
+                          {mine && !correct && <span className="shrink-0 text-xs font-medium">إجابته</span>}
                         </li>
                       );
                     })}

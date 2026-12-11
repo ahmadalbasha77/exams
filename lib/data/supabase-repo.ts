@@ -14,7 +14,7 @@ function sb(): SupabaseClient {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) {
-    throw new Error("SUPABASE_URL و SUPABASE_SECRET_KEY مطلوبين عند استخدام DATA_SOURCE=supabase");
+    throw new Error("SUPABASE_URL و SUPABASE_SECRET_KEY مطلوبان عند استخدام DATA_SOURCE=supabase");
   }
   client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   return client;
@@ -190,7 +190,7 @@ export const supabaseRepo: Repo = {
   async getSettings() {
     const { data, error } = await sb().from("settings").select("*").eq("id", 1).maybeSingle();
     if (error) fail(error, "قراءة الإعدادات");
-    if (!data) throw new DataError("not_found", "جدول الإعدادات فاضي. شغّل: npm run seed:supabase -- --settings-only");
+    if (!data) throw new DataError("not_found", "جدول الإعدادات فارغ. شغّل: npm run seed:supabase -- --settings-only");
     return toSettings(data);
   },
   async updateSettings(patch) {

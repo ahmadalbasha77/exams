@@ -75,7 +75,7 @@ export default async function ExamDetailPage({ params, searchParams }: PageProps
             <form action={quickTimeAction}>
               <input type="hidden" name="id" value={exam.id} />
               <input type="hidden" name="kind" value="closeNow" />
-              <ConfirmButton variant="danger" size="sm" message="إغلاق الاختبار الآن؟ الطلاب اللي ما بدأوا ما رح يقدروا يدخلوا.">
+              <ConfirmButton variant="danger" size="sm" message="إغلاق الاختبار الآن؟ لن يتمكن الطلاب الذين لم يبدؤوا من الدخول.">
                 أغلق الآن
               </ConfirmButton>
             </form>
@@ -91,8 +91,8 @@ export default async function ExamDetailPage({ params, searchParams }: PageProps
         {/* الملخص */}
         <dl className="grid grid-cols-3 overflow-hidden rounded-xl border border-line bg-white lg:grid-cols-6 [&>div]:border-line [&>div:nth-child(-n+3)]:border-b lg:[&>div:nth-child(-n+3)]:border-b-0 [&>div:not(:nth-child(3n))]:border-e lg:[&>div:not(:nth-child(6))]:border-e">
           <Stat label="سلّموا" value={`${summary.submitted}/${summary.total}`} />
-          <Stat label="بيقدّموا الآن" value={summary.inProgress} />
-          <Stat label="ما دخلوا" value={summary.absent} tone={summary.absent ? "wrong" : undefined} />
+          <Stat label="يقدّمون الآن" value={summary.inProgress} />
+          <Stat label="لم يدخلوا" value={summary.absent} tone={summary.absent ? "wrong" : undefined} />
           <Stat label="المتوسط" value={summary.average === null ? "—" : `${summary.average}%`} />
           <Stat label="أعلى علامة" value={summary.highest === null ? "—" : `${summary.highest}%`} />
           <Stat label="أدنى علامة" value={summary.lowest === null ? "—" : `${summary.lowest}%`} />
@@ -158,12 +158,12 @@ export default async function ExamDetailPage({ params, searchParams }: PageProps
                   )}
                 </div>
                 {r.status === "absent" ? (
-                  <Badge tone="wrong">ما دخل</Badge>
+                  <Badge tone="wrong">لم يدخل</Badge>
                 ) : (
                   <Link
                     href={`/teacher/attempts/${(r.official ?? r.attempts.find((x) => x.status === "in_progress") ?? r.attempts[0]).id}`}
                     className="flex shrink-0 items-center gap-2.5 rounded-md px-1.5 py-1 hover:bg-ink-50"
-                    title="شوف إجاباته"
+                    title="عرض إجاباته"
                   >
                     {r.status === "submitted" ? (
                       <>
@@ -173,7 +173,7 @@ export default async function ExamDetailPage({ params, searchParams }: PageProps
                         <Pct value={r.percent} />
                       </>
                     ) : (
-                      <Badge tone="gilt">بيقدّم الآن</Badge>
+                      <Badge tone="gilt">يقدّم الآن</Badge>
                     )}
                     <ArrowNextIcon size={16} className="text-muted/60" />
                   </Link>
@@ -186,7 +186,7 @@ export default async function ExamDetailPage({ params, searchParams }: PageProps
         {/* تحليل الأسئلة */}
         <Panel title="تحليل الأسئلة (الأصعب أولاً)">
           {summary.submitted === 0 ? (
-            <p className="text-sm text-muted">التحليل بيظهر بعد ما يسلّم أول طالب.</p>
+            <p className="text-sm text-muted">يظهر التحليل بعد أن يسلّم أول طالب.</p>
           ) : (
             <ol className="space-y-3">
               {questionStats.map((s) => (
@@ -201,7 +201,7 @@ export default async function ExamDetailPage({ params, searchParams }: PageProps
                         <p className="text-xs text-muted">{lessonName.get(s.question.lessonId)}</p>
                       </div>
                       <span className="tabular shrink-0 text-xs text-muted">
-                        {s.correct}/{s.answered} صح
+                        {s.correct}/{s.answered} صحيحة
                       </span>
                     </summary>
                     <ul className="space-y-1 border-t border-line px-4 py-3 text-sm">

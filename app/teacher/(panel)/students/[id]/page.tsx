@@ -44,7 +44,7 @@ export default async function StudentProfilePage({ params }: PageProps<"/teacher
         <div className="space-y-6">
           <Panel title="تطور العلامات">
             {history.length === 0 ? (
-              <Empty>ما في اختبارات سابقة بعد.</Empty>
+              <Empty>لا توجد اختبارات سابقة بعد.</Empty>
             ) : (
               <ProgressChart
                 points={history.map((h) => ({
@@ -59,7 +59,7 @@ export default async function StudentProfilePage({ params }: PageProps<"/teacher
 
           <Panel title="الإتقان حسب الدرس">
             {mastery.length === 0 ? (
-              <Empty>بيظهر بعد أول اختبار.</Empty>
+              <Empty>يظهر بعد أول اختبار.</Empty>
             ) : (
               <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 {mastery.map((m) => {
@@ -93,7 +93,7 @@ export default async function StudentProfilePage({ params }: PageProps<"/teacher
 
         <Panel title="سجل الاختبارات">
           {history.length === 0 ? (
-            <Empty>ما في اختبارات سابقة.</Empty>
+            <Empty>لا توجد اختبارات سابقة.</Empty>
           ) : (
             <ul className="-mx-4 -my-4 divide-y divide-line sm:-mx-5 sm:-my-5">
               {[...history].reverse().map((h) => (
@@ -156,7 +156,7 @@ export default async function StudentProfilePage({ params }: PageProps<"/teacher
               </Field>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="active" defaultChecked={student.active} className="h-4 w-4 accent-[var(--color-ink)]" />
-                حساب فعّال (يظهر بقائمة الدخول)
+                حساب فعّال (يظهر في قائمة الدخول)
               </label>
               <SubmitButton>حفظ</SubmitButton>
             </ActionForm>
@@ -166,7 +166,7 @@ export default async function StudentProfilePage({ params }: PageProps<"/teacher
             <Panel title="كلمة السر">
               <ActionForm action={resetStudentPasswordAction} className="space-y-3">
                 <input type="hidden" name="id" value={student.id} />
-                <Field label="كلمة سر جديدة" hint="اتركها فاضية لتوليد رقم من 4 خانات">
+                <Field label="كلمة سر جديدة" hint="اتركها فارغة لتوليد رقم من 4 خانات">
                   <Input name="password" dir="ltr" autoComplete="off" />
                 </Field>
                 <SubmitButton variant="secondary">تغيير كلمة السر</SubmitButton>
@@ -176,7 +176,7 @@ export default async function StudentProfilePage({ params }: PageProps<"/teacher
               <form action={deleteStudentAction} className="space-y-3">
                 <input type="hidden" name="id" value={student.id} />
                 <p className="text-sm text-muted">
-                  الحذف بيمسح كل نتائج الطالب نهائياً. إذا بدك تخفيه بس، ألغِ &quot;حساب فعّال&quot;.
+                  يحذف هذا الإجراء جميع نتائج الطالب نهائياً. لإخفائه فقط، ألغِ &quot;حساب فعّال&quot;.
                 </p>
                 <ConfirmButton variant="danger" message={`حذف ${student.fullName} مع كل نتائجه نهائياً؟`}>
                   حذف نهائي

@@ -50,7 +50,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/teacher
           </div>
 
           {shown.length === 0 ? (
-            <Empty>{query ? "ما في اسم بيطابق البحث." : "ما في طلاب. أضفهم من النموذج."}</Empty>
+            <Empty>{query ? "لا يوجد اسم يطابق البحث." : "لا يوجد طلاب. أضفهم من النموذج."}</Empty>
           ) : (
             <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
               {shown.map((r) => (
@@ -100,7 +100,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/teacher
                   <option value="female">طالبة</option>
                 </Select>
               </Field>
-              <Field label="كلمة السر" hint="اتركها فاضية لتوليد رقم من 4 خانات">
+              <Field label="كلمة السر" hint="اتركها فارغة لتوليد رقم من 4 خانات">
                 <Input name="password" dir="ltr" autoComplete="off" />
               </Field>
               <SubmitButton className="w-full">إضافة</SubmitButton>

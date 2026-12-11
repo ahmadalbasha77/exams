@@ -6,9 +6,12 @@ export function AuthShell({
   sub,
   children,
   footer,
+  credit,
 }: {
   title: string;
   sub?: string;
+  /** اسم المعلم والمدرسة تحت العنوان */
+  credit?: { teacher: string; school: string };
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
@@ -20,6 +23,13 @@ export function AuthShell({
         </div>
         <h1 className="mt-5 font-naskh text-[2rem] font-bold leading-tight">{title}</h1>
         {sub && <p className="mt-2 text-sm text-white/60">{sub}</p>}
+        {credit && (
+          <div className="mt-5 flex flex-col items-center gap-1">
+            <span className="h-px w-10 bg-gilt-soft/60" />
+            <p className="mt-2 text-[0.95rem] font-semibold text-white/90">{credit.teacher}</p>
+            <p className="text-xs text-gilt-soft">{credit.school}</p>
+          </div>
+        )}
         {/* خطّا التذهيب: صدى إطار صفحة المصحف */}
         <div className="absolute inset-x-0 bottom-3 border-t border-gilt-soft/45" />
         <div className="absolute inset-x-0 bottom-1.5 border-t border-gilt-soft/20" />

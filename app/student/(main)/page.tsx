@@ -48,7 +48,7 @@ export default async function StudentHome({ searchParams }: PageProps<"/student"
   const relDay = (iso: string) => {
     const d = isoToLocal(iso).date;
     if (d === today) return "اليوم";
-    if (d === addDays(today, 1)) return "بكرا";
+    if (d === addDays(today, 1)) return "غداً";
     return formatWeekday(iso);
   };
 
@@ -67,7 +67,7 @@ export default async function StudentHome({ searchParams }: PageProps<"/student"
           <TodayExam key={s.exam.id} state={s} />
         ))}
         {next && <NextExam state={next} when={relDay(next.exam.startsAt)} />}
-        {current.length === 0 && !next && <Empty>ما في اختبارات مجدولة هلأ. المعلم بيبلّغك بموعد الاختبار الجاي.</Empty>}
+        {current.length === 0 && !next && <Empty>لا توجد اختبارات مجدولة حالياً، وسيبلغك المعلم بموعد الاختبار القادم.</Empty>}
       </div>
 
       {/* ملخص علاماتي */}
@@ -81,7 +81,7 @@ export default async function StudentHome({ searchParams }: PageProps<"/student"
 
       {upcoming.length > 0 && (
         <section>
-          <SectionTitle>بعده</SectionTitle>
+          <SectionTitle>الاختبارات القادمة</SectionTitle>
           <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
             {upcoming.map((s) => (
               <li key={s.exam.id} className="flex items-center gap-4 px-4 py-3.5">
@@ -108,7 +108,7 @@ export default async function StudentHome({ searchParams }: PageProps<"/student"
       <section>
         <SectionTitle>نتائجي</SectionTitle>
         {history.length === 0 ? (
-          <Empty>لما تقدّم أول اختبار بتظهر علامتك هون، وبتقدر تراجع إجاباتك.</Empty>
+          <Empty>عندما تقدّم أول اختبار تظهر علامتك هنا، ويمكنك مراجعة إجاباتك.</Empty>
         ) : (
           <ul className="space-y-2.5">
             {history.map((s) => {
@@ -244,7 +244,7 @@ function TodayExam({ state: s }: { state: StudentExamState }) {
       <Status live={open}>
         {open ? "مفتوح الآن" : "اختبار اليوم"}
         <span className="tabular text-white/55">
-          من {formatTime(exam.startsAt)} لـ {formatTime(exam.endsAt)}
+          من {formatTime(exam.startsAt)} إلى {formatTime(exam.endsAt)}
         </span>
       </Status>
       <h2 className="mt-3 font-naskh text-[2rem] font-bold leading-snug">{exam.title}</h2>
@@ -254,7 +254,7 @@ function TodayExam({ state: s }: { state: StudentExamState }) {
       <div className="mt-6">
         {s.inProgress ? (
           <ButtonLink href={`/student/exam/${s.inProgress.id}`} size="lg" variant="gilt" className="w-full">
-            كمّل الاختبار
+            أكمل الاختبار
           </ButtonLink>
         ) : s.canStart ? (
           <form action={startExamAction}>
@@ -263,7 +263,7 @@ function TodayExam({ state: s }: { state: StudentExamState }) {
               {s.attempts.length > 0 ? "ابدأ المحاولة الجديدة" : "ابدأ الاختبار"}
             </Button>
             <p className="mt-3 text-center text-xs leading-5 text-white/55">
-              الوقت بيبدأ لحظة الضغط، ومعك محاولة وحدة.
+              يبدأ الوقت لحظة الضغط، ولديك محاولة واحدة.
             </p>
           </form>
         ) : s.official ? (
@@ -281,8 +281,8 @@ function TodayExam({ state: s }: { state: StudentExamState }) {
           </div>
         ) : s.phase === "upcoming" ? (
           <p className="rounded-lg bg-white/[0.06] py-3.5 text-center text-sm text-white/75">
-            بيفتح الساعة <span className="tabular font-semibold text-white">{formatTime(exam.startsAt)}</span>. ارجع
-            هون وقتها.
+            يُفتح الساعة <span className="tabular font-semibold text-white">{formatTime(exam.startsAt)}</span>. عُد إلى
+            هنا في ذلك الوقت.
           </p>
         ) : null}
       </div>
@@ -293,7 +293,7 @@ function TodayExam({ state: s }: { state: StudentExamState }) {
 function NextExam({ state: s, when }: { state: StudentExamState; when: string }) {
   return (
     <Folio>
-      <Status live={false}>الاختبار الجاي</Status>
+      <Status live={false}>الاختبار القادم</Status>
       <h2 className="mt-3 font-naskh text-[2rem] font-bold leading-snug">{s.exam.title}</h2>
       <div className="mt-4 flex items-end gap-3">
         <span className="font-naskh text-[1.7rem] font-bold leading-none text-gilt-soft">{when}</span>

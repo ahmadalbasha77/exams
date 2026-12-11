@@ -27,7 +27,7 @@ export default async function LessonPage({ params }: PageProps<"/teacher/lessons
 
         <Panel title={`أسئلة الدرس (${questions.length})`}>
           {questions.length === 0 ? (
-            <Empty>ما في أسئلة بهذا الدرس بعد.</Empty>
+            <Empty>لا توجد أسئلة في هذا الدرس بعد.</Empty>
           ) : (
             <ol className="space-y-2">
               {questions.map((q, i) => (
@@ -84,7 +84,7 @@ export default async function LessonPage({ params }: PageProps<"/teacher/lessons
           </ActionForm>
           <ActionForm action={deleteLessonAction} className="mt-4 border-t border-line pt-4">
             <input type="hidden" name="id" value={lesson.id} />
-            <ConfirmButton variant="danger" size="sm" message="حذف الدرس؟ لازم يكون فاضي من الأسئلة.">
+            <ConfirmButton variant="danger" size="sm" message="حذف الدرس؟ يجب أن يكون خالياً من الأسئلة.">
               حذف الدرس
             </ConfirmButton>
           </ActionForm>

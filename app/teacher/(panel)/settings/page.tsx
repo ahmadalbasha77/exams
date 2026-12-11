@@ -23,15 +23,15 @@ export default async function SettingsPage() {
       <div className="space-y-6">
         {mock && (
           <Notice tone="gilt">
-            المنصة تعمل الآن بوضع تجريبي، والبيانات محفوظة بملف محلي. للتشغيل الحقيقي اربطها بـ Supabase (التعليمات في
+            المنصة تعمل الآن في وضع تجريبي، والبيانات محفوظة في ملف محلي. للتشغيل الحقيقي اربطها بـ Supabase (التعليمات في
             ملف README).
           </Notice>
         )}
 
         <Panel title="روابط دخول الطلاب">
           <p className="mb-4 text-sm text-muted">
-            كل رابط بيعرض أسماء جنس واحد بس. ابعت رابط الطلاب لمجموعة الطلاب، ورابط الطالبات لمجموعة الطالبات. الروابط
-            فيها رمز عشوائي فما حدا بيقدر يخمّن الرابط الثاني.
+            كل رابط يعرض أسماء جنس واحد فقط. أرسل رابط الطلاب لمجموعة الطلاب، ورابط الطالبات لمجموعة الطالبات. تحتوي الروابط
+            على رمز عشوائي، فلا يستطيع أحد تخمين الرابط الآخر.
           </p>
           <div className="space-y-5">
             {links.map((l) => (
@@ -43,7 +43,7 @@ export default async function SettingsPage() {
                     <ConfirmButton
                       variant="ghost"
                       size="sm"
-                      message={`تغيير ${l.label}؟ الرابط القديم رح يبطل، ولازم تبعت الجديد.`}
+                      message={`تغيير ${l.label}؟ سيتوقف الرابط القديم عن العمل، وعليك إرسال الرابط الجديد.`}
                     >
                       تغيير الرابط
                     </ConfirmButton>
@@ -53,12 +53,12 @@ export default async function SettingsPage() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-xs text-muted">إذا انتشر رابط عند غير أصحابه، اضغط &quot;تغيير الرابط&quot; وابعت الجديد.</p>
+          <p className="mt-4 text-xs text-muted">إذا وصل رابط إلى غير أصحابه، اضغط &quot;تغيير الرابط&quot; وأرسل الجديد.</p>
         </Panel>
 
         <Panel title="الإعدادات العامة">
           <ActionForm action={saveSettingsAction} className="space-y-4">
-            <Field label="اسم المنصة" hint="يظهر للطلاب بصفحة الدخول">
+            <Field label="اسم المنصة" hint="يظهر للطلاب في صفحة الدخول">
               <Input name="platformName" defaultValue={settings.platformName} required />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -69,7 +69,7 @@ export default async function SettingsPage() {
                 <Input name="defaultPerLesson" type="number" min={1} max={200} defaultValue={settings.defaultQuestionsPerLesson} />
               </Field>
             </div>
-            <Field label="عند السماح بإعادة الاختبار، أي علامة تُعتمد؟" hint="كل المحاولات بتضل محفوظة بكل الأحوال">
+            <Field label="عند السماح بإعادة الاختبار، أي علامة تُعتمد؟" hint="تبقى جميع المحاولات محفوظة في كل الأحوال">
               <Select name="retakePolicy" defaultValue={settings.retakePolicy}>
                 <option value="latest">آخر محاولة</option>
                 <option value="highest">أعلى علامة</option>
@@ -84,9 +84,9 @@ export default async function SettingsPage() {
                 className="mt-0.5 h-5 w-5 shrink-0 accent-[#13392f]"
               />
               <span>
-                <span className="block text-sm font-medium text-text">الطلاب يشوفوا لوحة الشرف</span>
+                <span className="block text-sm font-medium text-text">إظهار لوحة الشرف للطلاب</span>
                 <span className="mt-0.5 block text-xs leading-5 text-muted">
-                  أعلى 3 معدلات، وأعلى 3 علامات بآخر اختبار، وترتيب الطالب نفسه. كل طالب بيشوف ترتيب الطلاب، وكل طالبة ترتيب الطالبات.
+                  أعلى 3 معدلات، وأعلى 3 علامات في آخر اختبار، وترتيب الطالب نفسه. يرى الطالب ترتيب الطلاب، وترى الطالبة ترتيب الطالبات.
                 </span>
               </span>
             </label>
@@ -96,11 +96,11 @@ export default async function SettingsPage() {
 
         <Panel title="حساب المعلم">
           <ActionForm action={changeTeacherPasswordAction} className="space-y-3">
-            <Field label="إيميل الدخول">
+            <Field label="البريد الإلكتروني للدخول">
               <Input name="email" type="email" dir="ltr" defaultValue={settings.teacherEmail} autoComplete="username" required />
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="كلمة السر الجديدة" hint="اتركها فاضية إذا ما بدك تغيّرها. 8 أحرف على الأقل">
+              <Field label="كلمة السر الجديدة" hint="اتركها فارغة إن لم ترد تغييرها. 8 أحرف على الأقل">
                 <Input name="next" type="password" dir="ltr" autoComplete="new-password" minLength={8} />
               </Field>
               <Field label="تأكيد كلمة السر الجديدة">

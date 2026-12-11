@@ -20,7 +20,7 @@ const int = (f: FormData, k: string, def: number) => {
 };
 const gender = (v: string): Gender | null => (v === "male" || v === "female" ? v : null);
 const refresh = () => revalidatePath("/teacher", "layout");
-const errMsg = (e: unknown) => (e instanceof DataError ? e.message : "حدث خطأ غير متوقع، حاول مرة ثانية");
+const errMsg = (e: unknown) => (e instanceof DataError ? e.message : "حدث خطأ غير متوقع، حاول مرة أخرى");
 
 /** كلمة سر رقمية من 4 خانات */
 const newPassword = () => String(randomInt(1000, 10000));
@@ -50,7 +50,7 @@ export async function updateStudentAction(_: ActionState, f: FormData): Promise<
   const id = str(f, "id");
   const g = gender(str(f, "gender"));
   const name = str(f, "fullName");
-  if (!name || !g) return { error: "الاسم والجنس مطلوبين" };
+  if (!name || !g) return { error: "الاسم والجنس مطلوبان" };
   try {
     await repo.updateStudent(id, {
       fullName: name,
@@ -146,7 +146,7 @@ export async function deleteQuestionAction(_: ActionState, f: FormData): Promise
   const id = str(f, "id");
   const used = await repo.listExamsUsingQuestion(id);
   if (used.length > 0) {
-    return { error: `السؤال مستخدم في: ${used.map((e) => e.title).join("، ")}. عدّله بدل حذفه.` };
+    return { error: `السؤال مستخدم في: ${used.map((e) => e.title).join("، ")}. عدّله بدلاً من حذفه.` };
   }
   await repo.deleteQuestion(id);
   refresh();
@@ -174,7 +174,7 @@ export async function saveExamAction(_: ActionState, f: FormData): Promise<Actio
   let endsAt = localToIso(date, to);
   // إذا وقت النهاية بعد منتصف الليل
   if (endsAt <= startsAt) endsAt = new Date(Date.parse(endsAt) + 86400000).toISOString();
-  if (duration < 1 || duration > 600) return { error: "مدة الاختبار لازم تكون بين 1 و 600 دقيقة" };
+  if (duration < 1 || duration > 600) return { error: "يجب أن تكون مدة الاختبار بين 1 و600 دقيقة" };
   if (lessonIds.length === 0) return { error: "اختر درساً واحداً على الأقل" };
 
   const existing = id ? await repo.getExam(id) : null;
@@ -187,9 +187,9 @@ export async function saveExamAction(_: ActionState, f: FormData): Promise<Actio
 
   let questionIds = existing?.questionIds ?? [];
   if (lessonsChanged) {
-    if (hasAttempts) return { error: "ما بتقدر تغيّر دروس اختبار قدّمه طلاب. أنشئ اختباراً جديداً." };
+    if (hasAttempts) return { error: "لا يمكن تغيير دروس اختبار قدّمه الطلاب. أنشئ اختباراً جديداً." };
     questionIds = await pickQuestions(lessonIds, perLesson, f.get("randomPick") === "on");
-    if (questionIds.length === 0) return { error: "الدروس المختارة ما فيها أسئلة بعد" };
+    if (questionIds.length === 0) return { error: "لا توجد أسئلة في الدروس المختارة بعد" };
   }
 
   const data = {
@@ -290,16 +290,16 @@ export async function changeTeacherPasswordAction(_: ActionState, f: FormData): 
   const next = str(f, "next");
   const settings = await repo.getSettings();
   if (!(await bcrypt.compare(current, settings.teacherPasswordHash))) return { error: "كلمة السر الحالية غير صحيحة" };
-  if (!isEmail(email)) return { error: "اكتب إيميل صحيح" };
+  if (!isEmail(email)) return { error: "اكتب بريداً إلكترونياً صحيحاً" };
   const patch: { teacherEmail?: string; teacherPasswordHash?: string } = {};
   if (email !== settings.teacherEmail) patch.teacherEmail = email;
   if (next) {
-    if (next.length < 8) return { error: "كلمة السر الجديدة لازم تكون 8 أحرف على الأقل" };
+    if (next.length < 8) return { error: "يجب ألا تقل كلمة السر الجديدة عن 8 أحرف" };
     if (next !== str(f, "confirm")) return { error: "تأكيد كلمة السر غير مطابق" };
     patch.teacherPasswordHash = await hashPassword(next);
   }
-  if (!patch.teacherEmail && !patch.teacherPasswordHash) return { error: "ما في تغيير لحفظه" };
+  if (!patch.teacherEmail && !patch.teacherPasswordHash) return { error: "لا يوجد تغيير لحفظه" };
   await repo.updateSettings(patch);
   revalidatePath("/teacher/settings");
-  return { ok: patch.teacherPasswordHash ? "تم حفظ الإيميل وكلمة السر" : "تم حفظ الإيميل" };
+  return { ok: patch.teacherPasswordHash ? "تم حفظ البريد الإلكتروني وكلمة السر" : "تم حفظ البريد الإلكتروني" };
 }

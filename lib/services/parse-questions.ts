@@ -117,7 +117,7 @@ export function parseQuestions(raw: string): ParseResult {
 
     const snippet = block.join(" ").slice(0, 60);
     if (textLines.length === 0) {
-      result.errors.push({ block: bi + 1, message: "ما لقينا نص السؤال", snippet });
+      result.errors.push({ block: bi + 1, message: "لم يُعثر على نص السؤال", snippet });
       return;
     }
     if (options.length !== 4) {

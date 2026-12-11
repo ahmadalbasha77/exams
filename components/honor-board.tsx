@@ -20,7 +20,7 @@ export function HonorBoardView({
   if (board.topAverage.length === 0 && !board.lastExam?.top.length) {
     return (
       <p className="rounded-xl border border-dashed border-line px-5 py-6 text-center text-sm leading-6 text-muted">
-        لوحة الشرف بتظهر هون بعد ما يسكّر أول اختبار.
+        تظهر لوحة الشرف هنا بعد انتهاء أول اختبار.
       </p>
     );
   }

@@ -86,7 +86,7 @@ async function throttle(entries: { key: string; limit: (typeof LIMITS)[keyof typ
 }
 
 const lockedMsg = (s: number) =>
-  `محاولات كثيرة خاطئة. حاول بعد ${s >= 120 ? `${Math.ceil(s / 60)} دقايق` : `${s} ثانية`}.`;
+  `محاولات كثيرة خاطئة. حاول مجدداً بعد ${s >= 120 ? `${Math.ceil(s / 60)} دقائق` : `${s} ثانية`}.`;
 
 export type LoginResult = { ok: true } | { ok: false; error: string };
 
@@ -166,7 +166,7 @@ export async function loginTeacher(email: string, password: string): Promise<Log
   const passwordOk = await bcrypt.compare(password, settings.teacherPasswordHash);
   const emailOk = normalizeEmail(email) === normalizeEmail(settings.teacherEmail);
   if (!passwordOk || !emailOk) {
-    return { ok: false, error: "الإيميل أو كلمة السر غير صحيحة" };
+    return { ok: false, error: "البريد الإلكتروني أو كلمة السر غير صحيحة" };
   }
   await Promise.all([repo.loginReset(`t:${ip}`), repo.loginReset("t:all")]);
   await setSession("teacher", "teacher", 24 * 7);

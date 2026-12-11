@@ -32,7 +32,7 @@ export default async function ResultPage({ params, searchParams }: PageProps<"/s
   const onlyMistakes = show === "mistakes";
   const numbered = ordered.map((q, i) => ({ q, n: i + 1 }));
   const visible = onlyMistakes ? numbered.filter(({ q }) => attempt.answers[q.id] !== q.correctIndex) : numbered;
-  const verdict = tone === "right" ? "أداء ممتاز" : tone === "gilt" ? "أداء جيد" : "بدها مراجعة";
+  const verdict = tone === "right" ? "أداء ممتاز" : tone === "gilt" ? "أداء جيد" : "يحتاج إلى مراجعة";
 
   return (
     <div className="space-y-8">
@@ -75,7 +75,7 @@ export default async function ResultPage({ params, searchParams }: PageProps<"/s
       </Folio>
 
       {!exam.showReview ? (
-        <Notice>مراجعة الإجابات مش متاحة لهذا الاختبار.</Notice>
+        <Notice>مراجعة الإجابات غير متاحة لهذا الاختبار.</Notice>
       ) : (
         <section>
           <SectionTitle
@@ -95,7 +95,7 @@ export default async function ResultPage({ params, searchParams }: PageProps<"/s
 
           {visible.length === 0 && (
             <p className="rounded-xl border border-line bg-white px-6 py-10 text-center text-sm text-muted">
-              ما في أخطاء. كل إجاباتك صحيحة.
+              لا توجد أخطاء، جميع إجاباتك صحيحة.
             </p>
           )}
 
@@ -154,7 +154,7 @@ export default async function ResultPage({ params, searchParams }: PageProps<"/s
 
       <div className="text-center">
         <ButtonLink href="/student" variant="secondary" size="lg" className="w-full sm:w-auto">
-          رجوع للرئيسية
+          العودة إلى الرئيسية
         </ButtonLink>
       </div>
     </div>

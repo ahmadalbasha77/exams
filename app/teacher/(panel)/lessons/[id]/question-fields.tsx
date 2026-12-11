@@ -31,7 +31,7 @@ export function QuestionFields({ q, prefix }: { q?: Question; prefix: string }) 
           ))}
         </div>
       </fieldset>
-      <Field label="شرح الإجابة" hint="اختياري، بيظهر للطالب بالمراجعة">
+      <Field label="شرح الإجابة" hint="اختياري، يظهر للطالب عند المراجعة">
         <Input name="explanation" defaultValue={q?.explanation ?? ""} />
       </Field>
     </div>

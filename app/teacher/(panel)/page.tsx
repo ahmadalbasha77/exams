@@ -55,7 +55,7 @@ export default async function TeacherDashboard() {
     .sort((a, b) => a.average! - b.average!)
     .slice(0, 5);
 
-  // الرسم 1: متوسط الصف بكل اختبار سكّر
+  // الرسم 1: متوسط الصف في كل اختبار سكّر
   const examColumns = chartResults.map((r, i) => ({
     key: chartExams[i].id,
     label: chartExams[i].title,
@@ -83,7 +83,7 @@ export default async function TeacherDashboard() {
   const relDay = (iso: string) => {
     const d = isoToLocal(iso).date;
     if (d === today) return "اليوم";
-    if (d === addDays(today, 1)) return "بكرا";
+    if (d === addDays(today, 1)) return "غداً";
     return formatWeekday(iso);
   };
 
@@ -118,7 +118,7 @@ export default async function TeacherDashboard() {
                   <Status tone={open ? "live" : "wait"}>
                     {open ? "مفتوح الآن" : r.phase === "upcoming" ? "اليوم" : r.phase === "closed" ? "انتهى" : "مسودة"}
                     <span className="tabular whitespace-nowrap text-white/55">
-                      من {formatTime(r.exam.startsAt)} لـ {formatTime(r.exam.endsAt)}
+                      من {formatTime(r.exam.startsAt)} إلى {formatTime(r.exam.endsAt)}
                     </span>
                   </Status>
                   <h2 className="mt-2 font-naskh text-[2.1rem] font-bold leading-snug">{r.exam.title}</h2>
@@ -145,9 +145,9 @@ export default async function TeacherDashboard() {
                   </div>
                 </div>
                 <HeroStat label="المتوسط" value={m.average === null ? "—" : `${m.average}%`} className="border-e border-white/10" />
-                <HeroStat label="ما دخلوا" value={m.absent} className="md:border-e md:border-white/10" />
+                <HeroStat label="لم يدخلوا" value={m.absent} className="md:border-e md:border-white/10" />
                 <HeroStat
-                  label={open ? "بيقدّموا الآن" : "أعلى علامة"}
+                  label={open ? "يقدّمون الآن" : "أعلى علامة"}
                   value={open ? m.inProgress : m.highest === null ? "—" : `${m.highest}%`}
                   className="col-span-2 border-t border-white/10 md:col-span-1 md:border-t-0"
                 />
@@ -166,10 +166,10 @@ export default async function TeacherDashboard() {
 
         {todays.length === 0 && !next && (
           <Folio className="text-center sm:py-10">
-            <p className="font-naskh text-2xl font-bold">ما في اختبارات مجدولة</p>
-            <p className="mt-2 text-sm text-white/60">جهّز الاختبار الجاي، والنظام بيختار الدرسين التاليين تلقائياً.</p>
+            <p className="font-naskh text-2xl font-bold">لا توجد اختبارات مجدولة</p>
+            <p className="mt-2 text-sm text-white/60">جهّز الاختبار القادم، وسيختار النظام الدرسين التاليين تلقائياً.</p>
             <ButtonLink href="/teacher/exams/new" variant="gilt" className="mt-6">
-              أنشئ اختبار
+              أنشئ اختباراً
             </ButtonLink>
           </Folio>
         )}
@@ -184,7 +184,7 @@ export default async function TeacherDashboard() {
           href="/teacher/students?g=female"
           className="border-b sm:border-e sm:border-b-0"
         />
-        <Figure label="اختبارات خلصت" value={closed.length} href="/teacher/exams" className="border-e" />
+        <Figure label="اختبارات منتهية" value={closed.length} href="/teacher/exams" className="border-e" />
         <Figure label="متوسط الصف" value={classAvg === null ? "—" : `${classAvg}%`} />
       </dl>
 
@@ -206,22 +206,22 @@ export default async function TeacherDashboard() {
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-xl border border-line bg-white">
             <header className="px-5 pt-4">
-              <h3 className="text-sm font-semibold text-ink">متوسط الصف بكل اختبار</h3>
-              <p className="text-xs text-muted">آخر {chartExams.length || ""} اختبارات خلصت. اضغط على العمود لتفتح النتائج</p>
+              <h3 className="text-sm font-semibold text-ink">متوسط الصف في كل اختبار</h3>
+              <p className="text-xs text-muted">آخر {chartExams.length || ""} اختبارات منتهية. اضغط على العمود لعرض النتائج</p>
             </header>
             <ColumnChart
-              title="متوسط الصف بكل اختبار"
+              title="متوسط الصف في كل اختبار"
               data={examColumns}
               max={100}
               ticks={[0, 25, 50, 75, 100]}
               format={(v) => `${v}%`}
-              empty="الرسم بيظهر بعد ما يسكّر أول اختبار."
+              empty="يظهر الرسم بعد انتهاء أول اختبار."
             />
           </div>
           <div className="rounded-xl border border-line bg-white">
             <header className="px-5 pt-4">
               <h3 className="text-sm font-semibold text-ink">توزيع معدلات الطلاب</h3>
-              <p className="text-xs text-muted">كم طالب معدله بكل فئة، من {word(averages.length)} عندهم علامات</p>
+              <p className="text-xs text-muted">عدد الطلاب في كل فئة من المعدلات، من أصل {word(averages.length)} لديهم علامات</p>
             </header>
             <ColumnChart
               title="توزيع معدلات الطلاب"
@@ -234,7 +234,7 @@ export default async function TeacherDashboard() {
               max={bandScale.top}
               ticks={bandScale.ticks}
               format={(v) => String(v)}
-              empty="الرسم بيظهر بعد ما يسكّر أول اختبار."
+              empty="يظهر الرسم بعد انتهاء أول اختبار."
             />
           </div>
         </div>
@@ -250,13 +250,13 @@ export default async function TeacherDashboard() {
                 </Link>
               }
             >
-              الاختبارات اللي بعده
+              الاختبارات التالية
             </SectionTitle>
             {upcoming.length === 0 ? (
               <p className="rounded-xl border border-dashed border-line px-5 py-6 text-center text-sm text-muted">
-                ما في اختبارات ثانية مجدولة.{" "}
+                لا توجد اختبارات أخرى مجدولة.{" "}
                 <Link href="/teacher/exams/new" className="font-medium text-ink underline underline-offset-4">
-                  جدول واحد
+                  أضف اختباراً
                 </Link>
               </p>
             ) : (
@@ -293,7 +293,7 @@ export default async function TeacherDashboard() {
                     value={lastResult.summary.average === null ? "—" : `${lastResult.summary.average}%`}
                   />
                   <Small
-                    label="ما دخلوا"
+                    label="لم يدخلوا"
                     value={lastResult.summary.absent}
                     tone={lastResult.summary.absent ? "wrong" : undefined}
                   />
@@ -311,13 +311,13 @@ export default async function TeacherDashboard() {
               </Link>
             }
           >
-            بحاجة متابعة
+            بحاجة إلى متابعة
           </SectionTitle>
           {weakest.length === 0 ? (
             <p className="rounded-xl border border-dashed border-line px-5 py-6 text-center text-sm leading-6 text-muted">
               {averages.length === 0
-                ? "الطلاب اللي معدلهم أقل من 70% بيظهروا هون بعد أول اختبار."
-                : "ما في طالب معدله أقل من 70%."}
+                ? "يظهر هنا الطلاب الذين يقل معدلهم عن 70% بعد أول اختبار."
+                : "لا يوجد طالب يقل معدله عن 70%."}
             </p>
           ) : (
             <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
@@ -351,7 +351,7 @@ function Status({ tone, children }: { tone: "live" | "wait"; children: React.Rea
 function NextExam({ exam, when, lessons }: { exam: Exam; when: string; lessons: string }) {
   return (
     <Folio className="sm:px-8 sm:py-8">
-      <Status tone="wait">الاختبار الجاي</Status>
+      <Status tone="wait">الاختبار القادم</Status>
       <div className="mt-3 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
         <div className="min-w-0">
           <h2 className="font-naskh text-[2.3rem] font-bold leading-snug">{exam.title}</h2>
@@ -390,7 +390,7 @@ function NextExam({ exam, when, lessons }: { exam: Exam; when: string; lessons: 
       </div>
       {!exam.published && (
         <p className="mt-5 rounded-md bg-white/8 px-3 py-2 text-xs text-gilt-soft">
-          مسودة: الطلاب ما بيشوفوه لحد ما تنشره.
+          مسودة: لا يراه الطلاب حتى تنشره.
         </p>
       )}
     </Folio>

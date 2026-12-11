@@ -39,7 +39,7 @@ function PasswordList({ items }: { items: { name: string; password: string }[] }
     <div className="mt-3 rounded-lg border border-gilt/40 bg-gilt-50 p-4">
       <div className="mb-2 flex items-center justify-between gap-2">
         <p className="text-sm font-medium text-gilt">
-          كلمات السر تظهر مرة وحدة بس. انسخها أو اطبعها الآن.
+          تظهر كلمات السر مرة واحدة فقط. انسخها أو اطبعها الآن.
         </p>
         <button
           type="button"

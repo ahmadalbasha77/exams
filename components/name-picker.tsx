@@ -122,7 +122,7 @@ export function NamePicker({
           className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto overscroll-contain rounded-lg border border-line bg-white py-1 shadow-[0_12px_32px_-12px_rgba(19,57,47,0.35)]"
         >
           {matches.length === 0 ? (
-            <li className="px-4 py-3 text-sm text-muted">ما في اسم بهالحروف. جرّب جزء ثاني من اسمك.</li>
+            <li className="px-4 py-3 text-sm text-muted">لا يوجد اسم بهذه الحروف. جرّب جزءاً آخر من اسمك.</li>
           ) : (
             matches.map((o, i) => (
               <li key={o.id} role="option" aria-selected={selected?.id === o.id}>

@@ -21,7 +21,7 @@ export function ColumnChart({
   ticks,
   format = (v) => String(v),
   height = 180,
-  empty = "ما في بيانات بعد.",
+  empty = "لا توجد بيانات بعد.",
 }: {
   title: string;
   data: Column[];

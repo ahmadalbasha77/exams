@@ -8,7 +8,7 @@ export function TeacherLoginForm() {
   const [state, action, pending] = useActionState(teacherLoginAction, undefined);
   return (
     <form action={action} className="space-y-5">
-      <Field label="الإيميل">
+      <Field label="البريد الإلكتروني">
         <Input name="email" type="email" dir="ltr" autoComplete="username" inputMode="email" required autoFocus />
       </Field>
       <Field label="كلمة السر">
