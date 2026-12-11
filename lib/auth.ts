@@ -59,10 +59,13 @@ export async function clearSession(role: Role) {
 const LIMITS = {
   // لكل طالب: 5 محاولات كل 10 دقايق، وبعدها قفل 10 دقايق
   student: { max: 5, window: 600, lock: 600 },
-  // لكل جهاز/شبكة (IP) على دخول الطلاب: 40 محاولة كل 10 دقايق
-  studentIp: { max: 40, window: 600, lock: 900 },
-  // دخول المعلم لكل IP: 5 محاولات كل 10 دقايق (مش قفل عام، حتى ما حدا يقفل المعلم برا حسابه)
+  // لكل جهاز/شبكة (IP) على دخول الطلاب: 60 محاولة كل 10 دقايق (ما بيتصفّر بالدخول الناجح،
+  // حتى ما حدا يستعمل حسابه ليصفّر العدّاد ويكمّل تخمين حسابات غيره)
+  studentIp: { max: 60, window: 600, lock: 900 },
+  // دخول المعلم لكل IP: 5 محاولات كل 10 دقايق
   teacherIp: { max: 5, window: 600, lock: 600 },
+  // سقف عام لحساب المعلم من كل الأجهزة: 30 محاولة كل 10 دقايق، وقفل قصير
+  teacherAll: { max: 30, window: 600, lock: 300 },
 } as const;
 
 async function clientIp(): Promise<string> {
@@ -101,14 +104,17 @@ export async function loginStudent(
   ) {
     return { ok: false, error: "الاسم أو كلمة السر غير صحيحة" };
   }
-  await Promise.all([repo.loginReset(`s:${studentId}`), repo.loginReset(`sip:${ip}`)]);
+  await repo.loginReset(`s:${studentId}`);
   await setSession("student", student.id, 12);
   return { ok: true };
 }
 
 export async function loginTeacher(email: string, password: string): Promise<LoginResult> {
   const ip = await clientIp();
-  const locked = await throttle([{ key: `t:${ip}`, limit: LIMITS.teacherIp }]);
+  const locked = await throttle([
+    { key: `t:${ip}`, limit: LIMITS.teacherIp },
+    { key: "t:all", limit: LIMITS.teacherAll },
+  ]);
   if (locked) return { ok: false, error: lockedMsg(locked) };
   const settings = await repo.getSettings();
   // نفحص كلمة السر دايماً حتى لو الإيميل غلط، وبنعطي نفس الرسالة، فما بيبيّن أي واحد فيهم الغلط
@@ -117,7 +123,7 @@ export async function loginTeacher(email: string, password: string): Promise<Log
   if (!passwordOk || !emailOk) {
     return { ok: false, error: "الإيميل أو كلمة السر غير صحيحة" };
   }
-  await repo.loginReset(`t:${ip}`);
+  await Promise.all([repo.loginReset(`t:${ip}`), repo.loginReset("t:all")]);
   await setSession("teacher", "teacher", 24 * 7);
   return { ok: true };
 }
