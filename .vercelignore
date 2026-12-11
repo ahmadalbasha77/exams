@@ -1,0 +1,11 @@
+# ما بنرفع لـ Vercel غير الكود: Vercel بيبني المشروع ويثبّت الحزم لحاله
+node_modules
+.next
+.next-*
+.data
+.env*
+!.env.example
+.claude
+.vercel
+*.tsbuildinfo
+supabase/.temp
