@@ -3,6 +3,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
+import { createHash } from "node:crypto";
 import { normalizeEmail } from "@/lib/data/teacher-email";
 import { repo, type Gender, type Student } from "@/lib/data";
 
@@ -50,7 +51,10 @@ async function readSession(role: Role): Promise<string | null> {
 }
 
 export async function clearSession(role: Role) {
-  (await cookies()).delete(role === "student" ? STUDENT_COOKIE : TEACHER_COOKIE);
+  const jar = await cookies();
+  jar.delete(role === "student" ? STUDENT_COOKIE : TEACHER_COOKIE);
+  // تسجيل خروج المعلم بيلغي ثقة الجهاز كمان
+  if (role === "teacher") jar.delete({ name: "t_device", path: "/teacher" });
 }
 
 // ---------------- الحماية من تخمين كلمات السر ----------------
@@ -70,7 +74,9 @@ const LIMITS = {
 
 async function clientIp(): Promise<string> {
   const h = await headers();
-  return (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "unknown").trim() || "unknown";
+  // على Vercel: x-vercel-forwarded-for و x-real-ip بيحطهم Vercel نفسه (الزائر ما بيقدر يزوّرهم)
+  const raw = h.get("x-vercel-forwarded-for") ?? h.get("x-real-ip") ?? h.get("x-forwarded-for") ?? "unknown";
+  return raw.split(",")[0].trim() || "unknown";
 }
 
 /** يسجّل المحاولة لكل المفاتيح، ويرجع أطول قفل (0 = مسموح) */
@@ -109,24 +115,29 @@ export async function loginStudent(
   return { ok: true };
 }
 
-// جهاز المعلم الموثوق: كوكي موقّع بيتحط بعد دخول ناجح، وبيخلّي المعلم يتجاوز السقف العام
+// جهاز المعلم الموثوق: كوكي موقّع (90 يوم) بيتحط بعد دخول ناجح، وبيخلّي المعلم يتجاوز السقف العام.
+// مربوط ببصمة كلمة السر الحالية، فتغيير كلمة السر بيلغيه.
 // (حتى لو حدا هاجم الحساب من أجهزة كثيرة، المعلم على جهازه ما بيتقفل برا).
 const TEACHER_DEVICE_COOKIE = "t_device";
 
-async function isTrustedTeacherDevice(): Promise<boolean> {
+/** بصمة كلمة سر المعلم الحالية: لما تتغيّر كلمة السر، كل الأجهزة الموثوقة القديمة بتبطل */
+const credentialMark = (passwordHash: string) => createHash("sha256").update(`device:${passwordHash}`).digest("hex").slice(0, 24);
+
+async function isTrustedTeacherDevice(passwordHash: string): Promise<boolean> {
   const token = (await cookies()).get(TEACHER_DEVICE_COOKIE)?.value;
   if (!token) return false;
   try {
-    const { payload } = await jwtVerify(token, secret());
-    return payload.role === "teacher-device";
+    const { payload } = await jwtVerify(token, secret(), { audience: "teacher-device" });
+    return payload.role === "teacher-device" && payload.cm === credentialMark(passwordHash);
   } catch {
     return false;
   }
 }
 
-async function trustTeacherDevice() {
-  const days = 180;
-  const token = await new SignJWT({ role: "teacher-device" })
+async function trustTeacherDevice(passwordHash: string) {
+  const days = 90;
+  const token = await new SignJWT({ role: "teacher-device", cm: credentialMark(passwordHash) })
+    .setAudience("teacher-device")
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${days}d`)
@@ -145,12 +156,12 @@ export async function loginTeacher(email: string, password: string): Promise<Log
   // أول إشي حد الـIP؛ إذا مقفول ما منحسب المحاولة على السقف العام، فجهاز واحد ما بيقدر يقفل الحساب
   const ipLocked = await throttle([{ key: `t:${ip}`, limit: LIMITS.teacherIp }]);
   if (ipLocked) return { ok: false, error: lockedMsg(ipLocked) };
-  // السقف العام ما بينطبق على جهاز المعلم الموثوق
-  if (!(await isTrustedTeacherDevice())) {
+  const settings = await repo.getSettings();
+  // السقف العام ما بينطبق على جهاز المعلم الموثوق (دخل قبل بكلمة السر الحالية)
+  if (!(await isTrustedTeacherDevice(settings.teacherPasswordHash))) {
     const allLocked = await throttle([{ key: "t:all", limit: LIMITS.teacherAll }]);
     if (allLocked) return { ok: false, error: lockedMsg(allLocked) };
   }
-  const settings = await repo.getSettings();
   // نفحص كلمة السر دايماً حتى لو الإيميل غلط، وبنعطي نفس الرسالة، فما بيبيّن أي واحد فيهم الغلط
   const passwordOk = await bcrypt.compare(password, settings.teacherPasswordHash);
   const emailOk = normalizeEmail(email) === normalizeEmail(settings.teacherEmail);
@@ -159,7 +170,7 @@ export async function loginTeacher(email: string, password: string): Promise<Log
   }
   await Promise.all([repo.loginReset(`t:${ip}`), repo.loginReset("t:all")]);
   await setSession("teacher", "teacher", 24 * 7);
-  await trustTeacherDevice();
+  await trustTeacherDevice(settings.teacherPasswordHash);
   return { ok: true };
 }
 
