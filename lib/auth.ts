@@ -109,13 +109,47 @@ export async function loginStudent(
   return { ok: true };
 }
 
+// جهاز المعلم الموثوق: كوكي موقّع بيتحط بعد دخول ناجح، وبيخلّي المعلم يتجاوز السقف العام
+// (حتى لو حدا هاجم الحساب من أجهزة كثيرة، المعلم على جهازه ما بيتقفل برا).
+const TEACHER_DEVICE_COOKIE = "t_device";
+
+async function isTrustedTeacherDevice(): Promise<boolean> {
+  const token = (await cookies()).get(TEACHER_DEVICE_COOKIE)?.value;
+  if (!token) return false;
+  try {
+    const { payload } = await jwtVerify(token, secret());
+    return payload.role === "teacher-device";
+  } catch {
+    return false;
+  }
+}
+
+async function trustTeacherDevice() {
+  const days = 180;
+  const token = await new SignJWT({ role: "teacher-device" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(`${days}d`)
+    .sign(secret());
+  (await cookies()).set(TEACHER_DEVICE_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/teacher",
+    maxAge: days * 86400,
+  });
+}
+
 export async function loginTeacher(email: string, password: string): Promise<LoginResult> {
   const ip = await clientIp();
-  const locked = await throttle([
-    { key: `t:${ip}`, limit: LIMITS.teacherIp },
-    { key: "t:all", limit: LIMITS.teacherAll },
-  ]);
-  if (locked) return { ok: false, error: lockedMsg(locked) };
+  // أول إشي حد الـIP؛ إذا مقفول ما منحسب المحاولة على السقف العام، فجهاز واحد ما بيقدر يقفل الحساب
+  const ipLocked = await throttle([{ key: `t:${ip}`, limit: LIMITS.teacherIp }]);
+  if (ipLocked) return { ok: false, error: lockedMsg(ipLocked) };
+  // السقف العام ما بينطبق على جهاز المعلم الموثوق
+  if (!(await isTrustedTeacherDevice())) {
+    const allLocked = await throttle([{ key: "t:all", limit: LIMITS.teacherAll }]);
+    if (allLocked) return { ok: false, error: lockedMsg(allLocked) };
+  }
   const settings = await repo.getSettings();
   // نفحص كلمة السر دايماً حتى لو الإيميل غلط، وبنعطي نفس الرسالة، فما بيبيّن أي واحد فيهم الغلط
   const passwordOk = await bcrypt.compare(password, settings.teacherPasswordHash);
@@ -125,6 +159,7 @@ export async function loginTeacher(email: string, password: string): Promise<Log
   }
   await Promise.all([repo.loginReset(`t:${ip}`), repo.loginReset("t:all")]);
   await setSession("teacher", "teacher", 24 * 7);
+  await trustTeacherDevice();
   return { ok: true };
 }
 
