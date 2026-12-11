@@ -1,6 +1,6 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { normalizeEmail } from "@/lib/data/teacher-email";
@@ -53,26 +53,31 @@ export async function clearSession(role: Role) {
   (await cookies()).delete(role === "student" ? STUDENT_COOKIE : TEACHER_COOKIE);
 }
 
-// ---------------- حماية بسيطة من تخمين كلمات السر ----------------
-// ملاحظة: الذاكرة محلية لكل نسخة من الخادم؛ كافية كحماية أساسية.
-const failures = new Map<string, { count: number; until: number }>();
-const MAX_FAILS = 5;
-const LOCK_MS = 60_000;
+// ---------------- الحماية من تخمين كلمات السر ----------------
+// العدّاد بقاعدة البيانات (مش بذاكرة الخادم)، فبيضل شغّال على Vercel مع كل نسخ الخادم.
+// المحاولة بتنحسب قبل فحص كلمة السر، فالطلبات المتوازية ما بتتجاوز الحد.
+const LIMITS = {
+  // لكل طالب: 5 محاولات كل 10 دقايق، وبعدها قفل 10 دقايق
+  student: { max: 5, window: 600, lock: 600 },
+  // لكل جهاز/شبكة (IP) على دخول الطلاب: 40 محاولة كل 10 دقايق
+  studentIp: { max: 40, window: 600, lock: 900 },
+  // دخول المعلم لكل IP: 5 محاولات كل 10 دقايق (مش قفل عام، حتى ما حدا يقفل المعلم برا حسابه)
+  teacherIp: { max: 5, window: 600, lock: 600 },
+} as const;
 
-function isLocked(key: string): number {
-  const f = failures.get(key);
-  if (f && f.until > Date.now()) return Math.ceil((f.until - Date.now()) / 1000);
-  return 0;
+async function clientIp(): Promise<string> {
+  const h = await headers();
+  return (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "unknown").trim() || "unknown";
 }
-function recordFail(key: string) {
-  const f = failures.get(key) ?? { count: 0, until: 0 };
-  f.count++;
-  if (f.count >= MAX_FAILS) {
-    f.until = Date.now() + LOCK_MS;
-    f.count = 0;
-  }
-  failures.set(key, f);
+
+/** يسجّل المحاولة لكل المفاتيح، ويرجع أطول قفل (0 = مسموح) */
+async function throttle(entries: { key: string; limit: (typeof LIMITS)[keyof typeof LIMITS] }[]): Promise<number> {
+  const waits = await Promise.all(entries.map((e) => repo.loginAttempt(e.key, e.limit.max, e.limit.window, e.limit.lock)));
+  return Math.max(0, ...waits);
 }
+
+const lockedMsg = (s: number) =>
+  `محاولات كثيرة خاطئة. حاول بعد ${s >= 120 ? `${Math.ceil(s / 60)} دقايق` : `${s} ثانية`}.`;
 
 export type LoginResult = { ok: true } | { ok: false; error: string };
 
@@ -81,8 +86,12 @@ export async function loginStudent(
   password: string,
   expectedGender?: Gender,
 ): Promise<LoginResult> {
-  const locked = isLocked(`s:${studentId}`);
-  if (locked) return { ok: false, error: `محاولات كثيرة خاطئة. حاول بعد ${locked} ثانية.` };
+  const ip = await clientIp();
+  const locked = await throttle([
+    { key: `s:${studentId}`, limit: LIMITS.student },
+    { key: `sip:${ip}`, limit: LIMITS.studentIp },
+  ]);
+  if (locked) return { ok: false, error: lockedMsg(locked) };
   const student = await repo.getStudent(studentId);
   if (
     !student ||
@@ -90,26 +99,25 @@ export async function loginStudent(
     (expectedGender && student.gender !== expectedGender) ||
     !(await bcrypt.compare(password, student.passwordHash))
   ) {
-    recordFail(`s:${studentId}`);
     return { ok: false, error: "الاسم أو كلمة السر غير صحيحة" };
   }
-  failures.delete(`s:${studentId}`);
+  await Promise.all([repo.loginReset(`s:${studentId}`), repo.loginReset(`sip:${ip}`)]);
   await setSession("student", student.id, 12);
   return { ok: true };
 }
 
 export async function loginTeacher(email: string, password: string): Promise<LoginResult> {
-  const locked = isLocked("teacher");
-  if (locked) return { ok: false, error: `محاولات كثيرة خاطئة. حاول بعد ${locked} ثانية.` };
+  const ip = await clientIp();
+  const locked = await throttle([{ key: `t:${ip}`, limit: LIMITS.teacherIp }]);
+  if (locked) return { ok: false, error: lockedMsg(locked) };
   const settings = await repo.getSettings();
   // نفحص كلمة السر دايماً حتى لو الإيميل غلط، وبنعطي نفس الرسالة، فما بيبيّن أي واحد فيهم الغلط
   const passwordOk = await bcrypt.compare(password, settings.teacherPasswordHash);
   const emailOk = normalizeEmail(email) === normalizeEmail(settings.teacherEmail);
   if (!passwordOk || !emailOk) {
-    recordFail("teacher");
     return { ok: false, error: "الإيميل أو كلمة السر غير صحيحة" };
   }
-  failures.delete("teacher");
+  await repo.loginReset(`t:${ip}`);
   await setSession("teacher", "teacher", 24 * 7);
   return { ok: true };
 }

@@ -194,15 +194,12 @@ export const supabaseRepo: Repo = {
     return toSettings(data);
   },
   async updateSettings(patch) {
-    const save = (row: Record<string, unknown>) =>
-      sb().from("settings").update({ ...row, updated_at: new Date().toISOString() }).eq("id", 1).select().single();
-    let { data, error } = await save(fromSettings(patch));
-    // عمود show_leaderboard جديد (migration 20261211170901): لو لسا ما انضاف للقاعدة، احفظ الباقي
-    if (error?.code === "PGRST204" && error.message.includes("show_leaderboard")) {
-      const { show_leaderboard: _skip, ...rest } = fromSettings(patch) as Record<string, unknown>;
-      void _skip;
-      ({ data, error } = await save(rest));
-    }
+    const { data, error } = await sb()
+      .from("settings")
+      .update({ ...fromSettings(patch), updated_at: new Date().toISOString() })
+      .eq("id", 1)
+      .select()
+      .single();
     if (error) fail(error, "حفظ الإعدادات");
     return toSettings(data);
   },
@@ -383,5 +380,20 @@ export const supabaseRepo: Repo = {
       .single();
     if (error) fail(error, "السماح بالإعادة");
     return toRetake(data);
+  },
+
+  async loginAttempt(key, max, windowSeconds, lockSeconds) {
+    const { data, error } = await sb().rpc("login_attempt", {
+      p_key: key,
+      p_max: max,
+      p_window_s: windowSeconds,
+      p_lock_s: lockSeconds,
+    });
+    if (error) fail(error, "فحص محاولات الدخول");
+    return Number(data) || 0;
+  },
+  async loginReset(key) {
+    const { error } = await sb().from("login_throttle").delete().eq("key", key);
+    if (error) fail(error, "تصفير محاولات الدخول");
   },
 };

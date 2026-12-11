@@ -62,6 +62,9 @@ function assertUniqueStudent(db: MockDb, s: Pick<Student, "fullName" | "gender">
   if (dup) throw new DataError("duplicate", `الاسم "${s.fullName}" موجود مسبقاً`);
 }
 
+// الوضع التجريبي: عدّاد محاولات الدخول بالذاكرة
+const throttle = new Map<string, { attempts: number; windowStart: number; lockedUntil: number }>();
+
 export const mockRepo: Repo = {
   // ---------- الإعدادات ----------
   async getSettings() {
@@ -297,5 +300,25 @@ export const mockRepo: Repo = {
     db.retakes.push(r);
     persist();
     return clone(r);
+  },
+
+  async loginAttempt(key, max, windowSeconds, lockSeconds) {
+    const now = Date.now();
+    const t = throttle.get(key) ?? { attempts: 0, windowStart: now, lockedUntil: 0 };
+    if (t.lockedUntil > now) return Math.ceil((t.lockedUntil - now) / 1000);
+    if (t.windowStart < now - windowSeconds * 1000) {
+      t.attempts = 0;
+      t.windowStart = now;
+    }
+    t.attempts++;
+    if (t.attempts > max) {
+      throttle.set(key, { attempts: 0, windowStart: now, lockedUntil: now + lockSeconds * 1000 });
+      return lockSeconds;
+    }
+    throttle.set(key, { ...t, lockedUntil: 0 });
+    return 0;
+  },
+  async loginReset(key) {
+    throttle.delete(key);
   },
 };

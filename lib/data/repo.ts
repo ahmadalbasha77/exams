@@ -63,4 +63,10 @@ export interface Repo {
   // موافقات الإعادة
   listRetakes(filter?: { examId?: string; studentId?: string }): Promise<Retake[]>;
   createRetake(examId: string, studentId: string): Promise<Retake>;
+
+  // الحماية من تخمين كلمات السر (عدّاد مشترك بين كل نسخ الخادم)
+  /** يسجّل محاولة دخول للمفتاح. يرجع 0 إذا مسموح، أو عدد الثواني الباقية للقفل */
+  loginAttempt(key: string, max: number, windowSeconds: number, lockSeconds: number): Promise<number>;
+  /** يصفّر عدّاد المفتاح بعد دخول ناجح */
+  loginReset(key: string): Promise<void>;
 }
