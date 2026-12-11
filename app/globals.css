@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+/*
+  الهوية البصرية: هامش المصحف
+  مِداد: أخضر حبري عميق للعناصر الأساسية
+  تذهيب: لون الزخرفة في إطار صفحة المصحف، للإطار والتمييز فقط
+  ورق: خلفية فاتحة مائلة للأخضر
+  العنصر المميّز الوحيد: الإطار المذهّب المزدوج (Folio) للأشياء الأهم بكل صفحة.
+*/
+@theme {
+  --color-ink: #13392f;
+  --color-ink-900: #0c2a22;
+  --color-ink-soft: #2a5a4c;
+  --color-ink-50: #edf3f0;
+  --color-ink-100: #d9e6e0;
+  --color-gilt: #a9782a;
+  --color-gilt-soft: #d9b878;
+  --color-gilt-50: #f7efe0;
+  --color-paper: #f2f5f3;
+  --color-line: #dbe2de;
+  --color-text: #18221e;
+  --color-muted: #5d6b65;
+  --color-good: #1d7448;
+  --color-good-50: #e5f2ea;
+  --color-wrong: #a8322a;
+  --color-wrong-50: #fbeceb;
+
+  --font-sans: var(--font-ui), system-ui, sans-serif;
+  --font-naskh: var(--font-naskh-ar), "Traditional Arabic", serif;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-gilt-50);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gilt);
+  outline-offset: 2px;
+}
+
+/* أرقام بعرض ثابت للمؤقت والعلامات */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* مسافة أسفل الشاشة لأجهزة الآيفون (شريط التنقل السفلي) */
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+/*
+  الإطار المذهّب: خطّان رفيعان بلون التذهيب داخل مساحة المداد،
+  مثل إطار صفحة المصحف. يُستخدم مرة وحدة بالصفحة.
+*/
+.folio {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-ink);
+  color: white;
+  border-radius: 6px;
+}
+.folio::before,
+.folio::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  border: 1px solid color-mix(in oklab, var(--color-gilt-soft) 55%, transparent);
+  border-radius: 3px;
+}
+.folio::before {
+  inset: 6px;
+}
+.folio::after {
+  inset: 10px;
+  border-color: color-mix(in oklab, var(--color-gilt-soft) 28%, transparent);
+}
+
+/* حركة دخول خفيفة للنوافذ المنبثقة فقط (استجابة لفعل المستخدم) */
+@keyframes sheet-up {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+.animate-sheet {
+  animation: sheet-up 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: white;
+  }
+}
