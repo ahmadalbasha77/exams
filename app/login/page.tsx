@@ -1,19 +1,36 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { repo } from "@/lib/data";
 import { getStudent } from "@/lib/auth";
-import { BrandMark } from "@/components/brand-mark";
+import { AuthShell } from "@/components/auth-shell";
+import { LoginCodeForm } from "./code-form";
 
-/** صفحة عامة بدون أسماء: الدخول يكون من رابط الطلاب أو رابط الطالبات */
+/**
+ * الصفحة العامة (الرئيسية بتحوّل لهون). ما فيها أسماء: كل جنس إله رابط سري.
+ * الطالب اللي ما فتح رابطه بيقدر يلصقه أو يكتب رمزه هون.
+ */
 export default async function LoginPage() {
   if (await getStudent()) redirect("/student");
   const settings = await repo.getSettings();
   return (
-    <main className="flex flex-1 flex-col items-center justify-center px-5 py-10 text-center">
-      <BrandMark size={64} />
-      <h1 className="mt-4 font-naskh text-3xl font-bold text-ink">{settings.platformName}</h1>
-      <p className="mt-4 max-w-xs text-sm leading-7 text-muted">
-        ادخل من رابط الدخول اللي أرسله لك المعلم.
+    <AuthShell
+      title={settings.platformName}
+      sub="تربية إسلامية، توجيهي"
+      footer={
+        <>
+          الرابط بيوصلك من المعلم، والطلاب إلهم رابط والطالبات إلهم رابط.
+          <br />
+          <Link href="/teacher/login" className="mt-3 inline-block font-medium text-ink underline underline-offset-4">
+            دخول المعلم
+          </Link>
+        </>
+      }
+    >
+      <h2 className="text-base font-semibold text-ink">أهلاً فيك</h2>
+      <p className="mb-5 mt-1 text-sm leading-6 text-muted">
+        افتح رابط الدخول اللي أرسله المعلم، أو الصقه هون.
       </p>
-    </main>
+      <LoginCodeForm />
+    </AuthShell>
   );
 }

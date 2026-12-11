@@ -38,3 +38,15 @@ export async function teacherLogoutAction() {
   await clearSession("teacher");
   redirect("/teacher/login");
 }
+
+/** صفحة الدخول العامة: الطالب بيلصق رابط الدخول أو رمزه، وبنوديه على صفحته */
+export async function openLoginCodeAction(_: FormState, form: FormData): Promise<FormState> {
+  const raw = String(form.get("code") ?? "").trim();
+  if (!raw) return { error: "الصق رابط الدخول أو اكتب الرمز" };
+  // بيقبل الرابط كامل (…/s/abc123) أو الرمز لحاله
+  const code = (raw.match(/\/s\/([A-Za-z0-9_-]+)/)?.[1] ?? raw).replace(/[^A-Za-z0-9_-]/g, "");
+  if (!code || !(await genderForCode(code))) {
+    return { error: "الرابط أو الرمز غير صحيح. تأكد منه، أو اطلبه من المعلم." };
+  }
+  redirect(`/s/${code}`);
+}
