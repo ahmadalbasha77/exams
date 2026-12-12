@@ -2,7 +2,7 @@ import Link from "next/link";
 import { studentsOverview } from "@/lib/services/stats";
 import { addStudentAction } from "@/app/actions/teacher";
 import { ActionForm, SubmitButton } from "@/components/forms";
-import { Badge, Empty, Field, Input, PageHeader, Panel, Pct, Select, cx } from "@/components/ui";
+import { Badge, ButtonLink, Empty, Field, Input, PageHeader, Panel, Pct, Select, cx } from "@/components/ui";
 import { formatShortDate } from "@/lib/time";
 import { PasswordReveal } from "@/components/password-reveal";
 
@@ -19,7 +19,15 @@ export default async function StudentsPage({ searchParams }: PageProps<"/teacher
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="الطلاب" sub={`${males} طالب و ${rows.length - males} طالبة`} />
+      <PageHeader
+        title="الطلاب"
+        sub={`${males} طالب و ${rows.length - males} طالبة`}
+        actions={
+          <ButtonLink href="/teacher/students/passwords" variant="secondary" download className="flex-1 sm:flex-none">
+            تنزيل الأسماء وكلمات السر (Excel)
+          </ButtonLink>
+        }
+      />
 
       <div className="grid gap-8 xl:grid-cols-[1fr_340px] xl:gap-6">
         <section className="min-w-0">

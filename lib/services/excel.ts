@@ -1,5 +1,7 @@
 import "server-only";
 import ExcelJS from "exceljs";
+import bcrypt from "bcryptjs";
+import { openPassword } from "@/lib/secret-box";
 import { repo } from "@/lib/data";
 import { formatDate, formatDateTime, formatDuration } from "@/lib/time";
 import { examResults, studentsOverview } from "./stats";
@@ -125,6 +127,39 @@ export async function allResultsWorkbook() {
     ws.addRow(values);
   }
   return { wb, filename: `الكشف الشامل - ${formatDate(new Date().toISOString())}.xlsx` };
+}
+
+/** أسماء الطلاب مع كلمات السر: ورقة للطلاب وورقة للطالبات، وبأول كل ورقة رابط الدخول */
+export async function passwordsWorkbook(origin: string) {
+  const [students, settings] = await Promise.all([repo.listStudents(), repo.getSettings()]);
+  const wb = newBook();
+  for (const [gender, title, code] of [
+    ["male", "الطلاب", settings.maleLinkCode],
+    ["female", "الطالبات", settings.femaleLinkCode],
+  ] as const) {
+    const ws = wb.addWorksheet(title, { views: [{ rightToLeft: true, state: "frozen", ySplit: 3 }] });
+    ws.columns = [{ width: 6 }, { width: 30 }, { width: 14 }, { width: 12 }];
+    const link = ws.addRow([`رابط دخول ${title}:`, `${origin}/s/${code}`]);
+    link.font = { bold: true };
+    ws.mergeCells(link.number, 2, link.number, 4);
+    ws.addRow([]);
+    styleHeader(ws.addRow(["#", "الاسم", "كلمة السر", "الحالة"]));
+
+    const list = students
+      .filter((st) => st.gender === gender)
+      .sort((a, b) => a.fullName.localeCompare(b.fullName, "ar"));
+    for (const [i, st] of list.entries()) {
+      const plain = openPassword(st.passwordEnc);
+      // نتأكد إنها كلمة السر الفعلية (مش نسخة قديمة) قبل ما نكتبها
+      const valid = plain !== null && (await bcrypt.compare(plain, st.passwordHash));
+      const row = ws.addRow([i + 1, st.fullName, valid ? plain : "غير محفوظة", st.active ? "فعّال" : "موقوف"]);
+      row.getCell(3).alignment = { horizontal: "center" };
+      row.getCell(3).numFmt = "@";
+      if (!valid) row.getCell(3).font = { color: { argb: "FFB42318" }, italic: true };
+      if (!st.active) row.font = { color: { argb: "FF8A9690" } };
+    }
+  }
+  return { wb, filename: `كلمات سر الطلاب - ${formatDate(new Date().toISOString())}.xlsx` };
 }
 
 export async function workbookResponse(wb: ExcelJS.Workbook, filename: string) {
