@@ -4,6 +4,7 @@ import { addStudentAction } from "@/app/actions/teacher";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { Badge, Empty, Field, Input, PageHeader, Panel, Pct, Select, cx } from "@/components/ui";
 import { formatShortDate } from "@/lib/time";
+import { PasswordReveal } from "@/components/password-reveal";
 
 export default async function StudentsPage({ searchParams }: PageProps<"/teacher/students">) {
   const { g, q } = await searchParams;
@@ -54,10 +55,10 @@ export default async function StudentsPage({ searchParams }: PageProps<"/teacher
           ) : (
             <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
               {shown.map((r) => (
-                <li key={r.student.id}>
+                <li key={r.student.id} className="flex items-center hover:bg-ink-50/40">
                   <Link
                     href={`/teacher/students/${r.student.id}`}
-                    className="flex items-center gap-3 px-4 py-3 hover:bg-ink-50/40 sm:px-5"
+                    className="flex min-w-0 flex-1 items-center gap-3 py-3 ps-4 sm:ps-5"
                   >
                     <span className="tabular w-6 shrink-0 text-center text-sm font-semibold text-muted">
                       {r.overallRank ?? "—"}
@@ -79,6 +80,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/teacher
                     </div>
                     <Pct value={r.average} />
                   </Link>
+                  <PasswordReveal studentId={r.student.id} className="pe-2 ps-1 sm:pe-3" />
                 </li>
               ))}
             </ul>

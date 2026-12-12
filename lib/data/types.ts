@@ -24,6 +24,8 @@ export interface Student {
   fullName: string;
   gender: Gender;
   passwordHash: string;
+  /** نسخة مشفّرة من كلمة السر ليعرضها المعلم (lib/secret-box.ts) */
+  passwordEnc?: string | null;
   active: boolean;
   notes: string | null;
   createdAt: string;
@@ -90,7 +92,7 @@ export interface Retake {
 
 // ---- مدخلات الإنشاء ----
 export type NewStudent = Pick<Student, "fullName" | "gender" | "passwordHash"> &
-  Partial<Pick<Student, "active" | "notes">>;
+  Partial<Pick<Student, "active" | "notes" | "passwordEnc">>;
 export type NewLesson = Pick<Lesson, "title"> & Partial<Pick<Lesson, "unit" | "sortOrder">>;
 export type NewQuestion = Pick<Question, "lessonId" | "text" | "options" | "correctIndex"> &
   Partial<Pick<Question, "explanation">>;

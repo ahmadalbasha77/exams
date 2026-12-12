@@ -10,7 +10,7 @@ import { repo, type Gender, type Student } from "@/lib/data";
 const STUDENT_COOKIE = "st_session";
 const TEACHER_COOKIE = "t_session";
 
-function secret(): Uint8Array {
+export function secret(): Uint8Array {
   const s = process.env.SESSION_SECRET;
   if (!s || s.length < 32) {
     if (process.env.NODE_ENV === "production") {

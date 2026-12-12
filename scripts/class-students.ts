@@ -8,6 +8,7 @@ import { mkdirSync } from "node:fs";
 import bcrypt from "bcryptjs";
 import ExcelJS from "exceljs";
 import { createClient } from "@supabase/supabase-js";
+import { sealWith } from "../lib/password-box";
 
 process.loadEnvFile?.(".env.local");
 const OUT = ".data/students-passwords.xlsx";
@@ -103,6 +104,8 @@ async function main() {
       full_name: r.full_name,
       gender: r.gender,
       password_hash: bcrypt.hashSync(r.password, 10),
+      // نسخة مشفّرة حتى يقدر المعلم يعرضها من لوحته
+      password_enc: sealWith(new TextEncoder().encode(process.env.SESSION_SECRET!), r.password),
       active: true,
     })),
   );

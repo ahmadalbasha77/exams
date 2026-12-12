@@ -71,6 +71,7 @@ const toStudent = (r: any): Student => ({
   fullName: r.full_name,
   gender: r.gender,
   passwordHash: r.password_hash,
+  passwordEnc: r.password_enc ?? null,
   active: r.active,
   notes: r.notes,
   createdAt: r.created_at,
@@ -80,6 +81,7 @@ const fromStudent = (p: Partial<Student>) =>
     full_name: p.fullName?.trim(),
     gender: p.gender,
     password_hash: p.passwordHash,
+    password_enc: p.passwordEnc,
     active: p.active,
     notes: p.notes,
   });

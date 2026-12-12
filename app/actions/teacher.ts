@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { randomInt } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { hashPassword, requireTeacher } from "@/lib/auth";
+import { openPassword, sealPassword } from "@/lib/secret-box";
 import { DataError, repo, type Gender, type RetakePolicy } from "@/lib/data";
 import { pickQuestions } from "@/lib/services/exams";
 import { localToIso } from "@/lib/time";
@@ -37,7 +38,9 @@ export async function addStudentAction(_: ActionState, f: FormData): Promise<Act
   if (!name) return { error: "اكتب اسم الطالب" };
   if (!g) return { error: "اختر الجنس" };
   try {
-    await repo.createStudents([{ fullName: name, gender: g, passwordHash: await hashPassword(password) }]);
+    await repo.createStudents([
+      { fullName: name, gender: g, passwordHash: await hashPassword(password), passwordEnc: sealPassword(password) },
+    ]);
   } catch (e) {
     return { error: errMsg(e) };
   }
@@ -71,8 +74,21 @@ export async function resetStudentPasswordAction(_: ActionState, f: FormData): P
   const student = await repo.getStudent(id);
   if (!student) return { error: "الطالب غير موجود" };
   const password = str(f, "password") || newPassword();
-  await repo.updateStudent(id, { passwordHash: await hashPassword(password) });
+  await repo.updateStudent(id, { passwordHash: await hashPassword(password), passwordEnc: sealPassword(password) });
   return { ok: "تم تغيير كلمة السر", passwords: [{ name: student.fullName, password }] };
+}
+
+/** إظهار كلمة سر طالب للمعلم (بتنفك على الخادم، وبتنبعت بس لما يضغط الزر) */
+export async function revealStudentPasswordAction(id: string): Promise<{ password?: string; error?: string }> {
+  await requireTeacher();
+  const student = await repo.getStudent(id);
+  if (!student) return { error: "الطالب غير موجود" };
+  const password = openPassword(student.passwordEnc);
+  // نتأكد إنها لسا هي كلمة السر الفعلية، مش نسخة قديمة
+  if (!password || !(await bcrypt.compare(password, student.passwordHash))) {
+    return { error: "كلمة السر غير محفوظة. عيّن كلمة سر جديدة من ملف الطالب لتظهر هنا." };
+  }
+  return { password };
 }
 
 export async function deleteStudentAction(f: FormData) {

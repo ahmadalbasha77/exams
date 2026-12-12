@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PasswordReveal } from "@/components/password-reveal";
 import { notFound } from "next/navigation";
 import { studentProfile } from "@/lib/services/stats";
 import { formatDate, formatShortDate } from "@/lib/time";
@@ -164,6 +165,10 @@ export default async function StudentProfilePage({ params }: PageProps<"/teacher
 
           <div className="space-y-6">
             <Panel title="كلمة السر">
+              <div className="mb-4 flex items-center justify-between gap-3 rounded-lg bg-paper px-3 py-2">
+                <span className="text-sm text-muted">كلمة السر الحالية</span>
+                <PasswordReveal studentId={student.id} />
+              </div>
               <ActionForm action={resetStudentPasswordAction} className="space-y-3">
                 <input type="hidden" name="id" value={student.id} />
                 <Field label="كلمة سر جديدة" hint="اتركها فارغة لتوليد رقم من 4 خانات">

@@ -108,6 +108,7 @@ export const mockRepo: Repo = {
         fullName: s.fullName.trim(),
         gender: s.gender,
         passwordHash: s.passwordHash,
+        passwordEnc: s.passwordEnc ?? null,
         active: s.active ?? true,
         notes: s.notes ?? null,
         createdAt: now(),
