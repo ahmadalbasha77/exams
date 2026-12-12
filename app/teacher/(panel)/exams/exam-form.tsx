@@ -46,8 +46,8 @@ export function ExamForm({
 
       <section className="space-y-4 rounded-xl border border-line bg-white p-5">
         <h2 className="font-semibold">المعلومات والموعد</h2>
-        <Field label="اسم الاختبار" hint="هذا الاسم الذي يراه الطالب، ولا تظهر له أسماء الدروس.">
-          <Input name="title" defaultValue={values.title} required placeholder="مثال: اختبار 1" />
+        <Field label="اسم الاختبار" hint="هذا الاسم الذي يراه الطالب. المقترح: رقم الاختبار وأسماء دروسه.">
+          <Input name="title" defaultValue={values.title} required placeholder="مثال: 1. واجب الإنسان تجاه خالقه، شكر النعم" />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="التاريخ" hint={spellDate(date)}>

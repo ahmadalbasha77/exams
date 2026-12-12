@@ -35,7 +35,8 @@ export default async function ExamsPage() {
         <Empty>لا توجد اختبارات بعد. ابدأ بإضافة الدروس والأسئلة، ثم أنشئ أول اختبار.</Empty>
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
-          {exams.map((e) => {
+          {/* بالترتيب: الأقدم أولاً، حتى يمشي مع ترقيم الاختبارات */}
+          {[...exams].sort((a, b) => a.startsAt.localeCompare(b.startsAt)).map((e) => {
             const done = new Set(attempts.filter((a) => a.examId === e.id && a.status === "submitted").map((a) => a.studentId)).size;
             const pct = students.length ? (done / students.length) * 100 : 0;
             return (

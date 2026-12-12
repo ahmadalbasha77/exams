@@ -22,8 +22,8 @@ export default async function NewExamPage() {
         lessons={lessons}
         locked={false}
         values={{
-          // الطالب بيشوف اسم الاختبار بس، بدون أسماء الدروس
-          title: `اختبار ${exams.length + 1}`,
+          // رقم الاختبار وأسماء دروسه: "11. درس، درس" (بيقدر المعلم يغيّره)
+          title: `${exams.length + 1}. ${next.map((l) => l.title.trim()).join("، ") || "اختبار جديد"}`,
           date: todayLocal(),
           from: "18:00",
           to: "21:00",
